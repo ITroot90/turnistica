@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Turnistica · Modifica</title>
+<meta name="theme-color" content="#1F242C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turni (mod.)">
+<link rel="apple-touch-icon" href="icon-modifica-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest-modifica.json">
+<style>
+  html,body{margin:0;height:100%;background:#1F242C;overflow:hidden}
+  body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box;
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:block;border:0;width:100%;height:100%;background:#fff;opacity:0;transition:opacity .3s}
+  #app.ready{opacity:1}
+  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#c7c6c6;text-align:center;padding:24px}
+  #wait img{width:96px;height:96px;border-radius:22px}
+  #wait p{margin:0;font-size:15px}
+  #wait b{color:#FDC200}
+  #wait a{color:#FDC200}
+  .spin{width:28px;height:28px;border:3px solid #3a414d;border-top-color:#FDC200;border-radius:50%;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  #slow{display:none;font-size:13px}
+</style>
+</head>
+<body>
+<div id="wait">
+  <img src="icon-modifica-180.png" alt="">
+  <div class="spin" id="spin"></div>
+  <p id="msg">Caricamento della turnistica…</p>
+  <p id="slow">Il caricamento sta richiedendo più del previsto.<br><a id="direct" href="#" target="_blank" rel="noopener">Apri il calendario direttamente</a></p>
+</div>
+<iframe id="app" title="Turnistica" allow="clipboard-write"></iframe>
+<script>
+(function(){
+  "use strict";
+  // Indirizzo /exec dell'app web Apps Script (cambia solo se crei un NUOVO deployment)
+  var EXEC = "https://script.google.com/macros/s/AKfycbzSYcQHclJZqxfchhpxRByzZvG0U7NT3mP6WNnvUKQVLGJv9ZVfIPRreiLpVJ9Jg9X7YQ/exec";
+  var frame = document.getElementById("app");
+  function showMsg(t, html){
+    document.getElementById("spin").style.display = "none";
+    document.getElementById("msg").innerHTML = "<b>" + t + "</b><br>" + html;
+  }
+  function load(url){
+    document.getElementById("direct").href = url;
+    var done = false;
+    frame.addEventListener("load", function(){
+      done = true; frame.classList.add("ready");
+      setTimeout(function(){ document.getElementById("wait").style.display = "none"; }, 300);
+    });
+    setTimeout(function(){ if(!done) document.getElementById("slow").style.display = "block"; }, 12000);
+    frame.src = url;
+  }
+  window.showMsg = showMsg;
+  // La chiave NON è scritta in questo file (il repository è pubblico):
+  // arriva dall'indirizzo, es. modifica.html?k=CHIAVE  oppure  modifica.html#k=CHIAVE
+  var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+  var key = (q.get("k") || h.get("k") || "").replace(/[^A-Za-z0-9]/g, "");
+  if (!key) {
+    showMsg("Link di modifica incompleto",
+      "Manca la chiave. Usa il link completo che termina con <b>?k=…</b> ricevuto dal coordinatore.");
+  } else {
+    load(EXEC + "?k=" + encodeURIComponent(key));
+  }
+})();
+</script>
+</body>
+</html>
