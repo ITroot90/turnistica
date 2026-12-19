@@ -69,9 +69,13 @@
   function load(url){
     document.getElementById("direct").href = url;
     var done = false;
+    var t0 = Date.now(), MIN_SPLASH = 1200;   // la schermata resta almeno 1,2 s, così si legge
     frame.addEventListener("load", function(){
-      done = true; frame.classList.add("ready");
-      setTimeout(function(){ document.getElementById("wait").style.display = "none"; }, 300);
+      done = true;
+      setTimeout(function(){
+        frame.classList.add("ready");
+        setTimeout(function(){ document.getElementById("wait").style.display = "none"; }, 300);
+      }, Math.max(0, MIN_SPLASH - (Date.now() - t0)));
     });
     setTimeout(function(){ if(!done) document.getElementById("slow").style.display = "block"; }, 12000);
     frame.src = url;
@@ -82,13 +86,21 @@
   // l'impronta di se stessa, così anche le modifiche su GitHub fanno salire il numero.
   (function(){
     var name = /modifica/.test(location.pathname) ? "modifica" : "index";
+    var verEl = document.getElementById("ver"), KEY = "turnistica_versione";
+    // mostra subito l'ultima versione ricevuta (la risposta di Apps Script può arrivare dopo il caricamento)
+    try { var last = localStorage.getItem(KEY); if (last) verEl.textContent = "Versione " + last; } catch (e) {}
     function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }
     fetch(location.pathname, {cache:"no-store"})
       .then(function(r){ return r.text(); })
       .then(function(t){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); })
       .then(function(d){ return fetch(EXEC + "?v=1&pg=" + name + "&fp=" + hex(d).slice(0,40)); })
       .then(function(r){ return r.json(); })
-      .then(function(j){ if(j && j.version) document.getElementById("ver").textContent = "Versione " + j.version; })
+      .then(function(j){
+        if (j && j.version) {
+          verEl.textContent = "Versione " + j.version;
+          try { localStorage.setItem(KEY, j.version); } catch (e) {}
+        }
+      })
       .catch(function(){ /* versione non disponibile: la schermata resta senza numero */ });
   })();
   load(EXEC);
