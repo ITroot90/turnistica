@@ -86,7 +86,7 @@
     fetch(location.pathname, {cache:"no-store"})
       .then(function(r){ return r.text(); })
       .then(function(t){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); })
-      .then(function(d){ return fetch(EXEC + "?v=1&c=" + name + "&h=" + hex(d).slice(0,40)); })
+      .then(function(d){ return fetch(EXEC + "?v=1&pg=" + name + "&fp=" + hex(d).slice(0,40)); })
       .then(function(r){ return r.json(); })
       .then(function(j){ if(j && j.version) document.getElementById("ver").textContent = "Versione " + j.version; })
       .catch(function(){ /* versione non disponibile: la schermata resta senza numero */ });
