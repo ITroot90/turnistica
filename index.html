@@ -13,28 +13,38 @@
 <meta name="apple-mobile-web-app-title" content="Turnistica">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<script>
+  // Aperta dall'icona della schermata Home: serve spazio extra sotto la fascia sfocata di iOS
+  if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches))
+    document.documentElement.classList.add("app");
+</script>
 <link rel="manifest" href="manifest.json">
 <style>
   html,body{margin:0;height:100%;background:#1F242C;overflow:hidden}
   body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box;
        font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html.app body{padding-top:calc(env(safe-area-inset-top) + 16px)}
   #app{display:block;border:0;width:100%;height:100%;background:#fff;opacity:0;transition:opacity .3s}
   #app.ready{opacity:1}
   #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#c7c6c6;text-align:center;padding:24px}
-  #wait img{width:96px;height:96px;border-radius:22px}
+  #wait img{width:128px;height:128px;border-radius:28px}
+  #wait h2{margin:0 0 -4px;font-size:22px;font-weight:700;letter-spacing:.06em;color:#ECEFF3}
   #wait p{margin:0;font-size:15px}
   #wait b{color:#FDC200}
   #wait a{color:#FDC200}
   .spin{width:28px;height:28px;border:3px solid #3a414d;border-top-color:#FDC200;border-radius:50%;animation:s 1s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
   #slow{display:none;font-size:13px}
+  #ver{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#6B7586;letter-spacing:.04em}
 </style>
 </head>
 <body>
 <div id="wait">
+  <h2>POOL Intensive</h2>
   <img src="icon-180.png" alt="">
   <div class="spin" id="spin"></div>
   <p id="msg">Caricamento della turnistica…</p>
+  <p id="ver"></p>
   <p id="slow">Il caricamento sta richiedendo più del previsto.<br><a id="direct" href="#" target="_blank" rel="noopener">Apri il calendario direttamente</a></p>
 </div>
 <iframe id="app" title="Turnistica" allow="clipboard-write"></iframe>
@@ -59,6 +69,20 @@
     frame.src = url;
   }
   window.showMsg = showMsg;
+
+  // Versione automatica (0.1.N): la calcola Apps Script. Questa pagina invia
+  // l'impronta di se stessa, così anche le modifiche su GitHub fanno salire il numero.
+  (function(){
+    var name = /modifica/.test(location.pathname) ? "modifica" : "index";
+    function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }
+    fetch(location.pathname, {cache:"no-store"})
+      .then(function(r){ return r.text(); })
+      .then(function(t){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); })
+      .then(function(d){ return fetch(EXEC + "?v=1&c=" + name + "&h=" + hex(d).slice(0,40)); })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j && j.version) document.getElementById("ver").textContent = "Versione " + j.version; })
+      .catch(function(){ /* versione non disponibile: la schermata resta senza numero */ });
+  })();
   load(EXEC);
 })();
 </script>
